@@ -19,7 +19,7 @@ class CatalogoClientTest {
     // Risposta JSON finta di Catalogo con due prodotti.
     private static final String RISPOSTA = "{\"version\":\"v2\",\"requestId\":\"x\",\"products\":["
         + "{\"id\":\"P001\",\"name\":\"Corso Java\",\"stock\":5,\"status\":\"AVAILABLE\"},"
-        + "{\"id\":\"P002\",\"name\":\"Corso OpenShift\",\"stock\":0,\"status\":\"ESAURITO\"}]}";
+        + "{\"id\":\"P002\",\"name\":\"Corso OpenShift\",\"stock\":0,\"status\":\"SOLD_OUT\"}]}";
 
     // Primo test: il client legge il prodotto e inoltra il requestId.
     @Test

@@ -1,5 +1,5 @@
 # Build S2I di Catalogo dal repository personale openshift-labs (pubblico).
-# Prima di applicarla sostituisci UTENTE-GITHUB con il tuo nome utente GitHub,
+# Prima di applicarla sostituisci EttorePannain con il tuo nome utente GitHub,
 # come spiega la scheda di laboratorio della UD04.
 # Versione dell'API e tipo di oggetto: una BuildConfig descrive come costruire un'immagine.
 apiVersion: build.openshift.io/v1
@@ -17,7 +17,7 @@ spec:
     type: Git
     git:
       # Indirizzo del repository (da personalizzare con il tuo utente).
-      uri: https://github.com/UTENTE-GITHUB/openshift-labs.git
+      uri: https://github.com/EttorePannain/openshift-labs.git
       # Ramo da cui costruire.
       ref: main
     contextDir: catalogo            # codice di Catalogo: cartella stabile per tutto il corso (D20)
