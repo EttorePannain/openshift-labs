@@ -1,0 +1,26 @@
+# UD05 · Base di Catalogo: Service.
+# Versione dell'API e tipo: un Service dà un nome DNS e un indirizzo stabili ai Pod.
+apiVersion: v1
+kind: Service
+metadata:
+  # Nome del Service (e nome DNS interno).
+  name: catalogo
+  # Etichetta dell'applicazione.
+  labels:
+    app: catalogo
+spec:
+  # ClusterIP: raggiungibile solo dentro il cluster.
+  type: ClusterIP
+  # Inoltra ai Pod con etichetta app=catalogo.
+  selector:
+    app: catalogo
+  # Porte del Service.
+  ports:
+    # Nome della porta, richiamato dalla Route.
+    - name: http
+      # Porta del Service (80).
+      port: 80
+      # Porta del container (8080).
+      targetPort: 8080
+      # Protocollo.
+      protocol: TCP

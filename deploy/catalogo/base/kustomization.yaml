@@ -1,0 +1,17 @@
+# Base di Catalogo: ciò che è uguale in ogni ambiente.
+# Versione dell'API e tipo: file di Kustomize che elenca cosa renderizzare.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Manifest inclusi nella base.
+resources:
+  - deployment.yaml
+  - service.yaml
+  - route.yaml
+# Generatore: Kustomize crea la ConfigMap e aggiunge al nome un suffisso che dipende dal contenuto, così un cambio di valori provoca un nuovo rollout.
+configMapGenerator:
+  # Nome base della ConfigMap generata.
+  - name: catalogo-config
+    # Chiavi e valori della ConfigMap.
+    literals:
+      # Messaggio predefinito della base; l'overlay lo sostituisce.
+      - APP_MESSAGE=Catalogo (base)

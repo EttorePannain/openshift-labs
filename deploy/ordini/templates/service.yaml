@@ -1,0 +1,26 @@
+{{/* UD05 · Template Helm del Service di Ordini. */}}
+{{/* Versione dell'API e tipo: Service di Ordini. */}}
+apiVersion: v1
+kind: Service
+metadata:
+{{/* Nome del Service. */}}
+  name: ordini
+  labels:
+    app: ordini
+{{/* Etichette aggiuntive da values.yaml, se presenti. */}}
+    {{- with .Values.etichette }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{/* Specifica del Service. */}}
+spec:
+{{/* ClusterIP: raggiungibile solo dentro il cluster. */}}
+  type: ClusterIP
+{{/* Inoltra ai Pod con etichetta app=ordini. */}}
+  selector:
+    app: ordini
+{{/* Porte: 80 del Service verso 8080 del container. */}}
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP

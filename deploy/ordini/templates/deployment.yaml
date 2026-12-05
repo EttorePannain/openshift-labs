@@ -1,0 +1,45 @@
+{{/* UD05 · Template Helm del Deployment di Ordini: i valori vengono da values.yaml. */}}
+{{/* Versione dell'API e tipo: Deployment di Ordini. */}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+{{/* Nome del Deployment. */}}
+  name: ordini
+{{/* Etichette. */}}
+  labels:
+    app: ordini
+{{/* Se in values.yaml ci sono etichette aggiuntive, le copia qui (toYaml le converte in YAML, nindent 4 le indenta di 4 spazi). */}}
+    {{- with .Values.etichette }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{/* Specifica del Deployment. */}}
+spec:
+{{/* Numero di repliche, preso da values.yaml. */}}
+  replicas: {{ .Values.replicaCount }}
+{{/* Pod gestiti: quelli con etichetta app=ordini. */}}
+  selector:
+    matchLabels:
+      app: ordini
+{{/* Modello dei Pod. */}}
+  template:
+    metadata:
+      labels:
+        app: ordini
+    spec:
+{{/* Contenitori del Pod. */}}
+      containers:
+        - name: ordini
+{{/* Immagine composta da repository e digest presi da values.yaml. */}}
+          image: "{{ .Values.image.repository }}@{{ .Values.image.digest }}"
+{{/* Variabili d'ambiente. */}}
+          env:
+            - name: CATALOGO_URL
+{{/* Indirizzo di Catalogo; quote lo mette tra virgolette. */}}
+              value: {{ .Values.catalogoUrl | quote }}
+{{/* Porte del container. */}}
+          ports:
+            - name: http
+              containerPort: 8080
+{{/* Risorse prese da values.yaml (nindent 12 le indenta di 12 spazi). */}}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

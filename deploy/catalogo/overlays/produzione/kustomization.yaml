@@ -1,0 +1,45 @@
+# Variante di produzione: nel corso si renderizza e si legge, non si applica
+# (ogni partecipante ha un solo Project: le due varianti avrebbero gli stessi nomi).
+# Versione dell'API e tipo: file di Kustomize.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Parte dalla base e vi applica le differenze di questo ambiente.
+resources:
+  - ../../base
+# Sostituzione dell'immagine.
+images:
+  # Il nome logico "catalogo" scritto nella base...
+  - name: catalogo
+    # ...diventa l'immagine nel registry interno del proprio progetto...
+    newName: image-registry.openshift-image-registry.svc:5000/ettpann-dev/catalogo
+    # ...fissata per digest.
+    digest: sha256:54680bd29c256e3bd639dd1c8a44f43c4edabf90a3ac110d9d2e6fabffdba799
+# Numero di repliche per questo ambiente.
+replicas:
+  # Deployment a cui si applica.
+  - name: catalogo
+    # Due repliche in produzione.
+    count: 2
+# Si modifica la ConfigMap generata dalla base.
+configMapGenerator:
+  # Stessa ConfigMap della base.
+  - name: catalogo-config
+    # merge: unisce questi valori a quelli della base.
+    behavior: merge
+    # Chiavi da aggiungere o sostituire.
+    literals:
+      # Messaggio dell'ambiente di produzione.
+      - APP_MESSAGE=produzione
+# Patch JSON: modifiche puntuali a un oggetto. Il blocco che segue è il testo della patch, perciò non può contenere commenti.
+patches:
+  # A quale oggetto si applica la patch.
+  - target:
+      # Tipo: Deployment.
+      kind: Deployment
+      # Nome: catalogo.
+      name: catalogo
+    # Il testo della patch comincia sotto (|- conserva le righe e toglie l'ultimo a capo). Replace sostituisce la memoria richiesta con 512Mi.
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources/requests/memory
+        value: 512Mi

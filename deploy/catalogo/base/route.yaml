@@ -1,0 +1,29 @@
+# UD05 · Base di Catalogo: Route.
+# Versione dell'API e tipo: una Route pubblica un Service fuori dal cluster.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  # Nome della Route.
+  name: catalogo
+  # Etichetta dell'applicazione.
+  labels:
+    app: catalogo
+spec:
+  # Destinazione del traffico.
+  to:
+    # La destinazione è un Service.
+    kind: Service
+    # Nome del Service.
+    name: catalogo
+    # Peso del traffico (100 = tutto).
+    weight: 100
+  # Porta del Service a cui inoltrare.
+  port:
+    # Nome della porta (http).
+    targetPort: http
+  # Cifratura TLS.
+  tls:
+    # edge: il TLS termina sul router di OpenShift.
+    termination: edge
+    # Il traffico HTTP viene reindirizzato a HTTPS.
+    insecureEdgeTerminationPolicy: Redirect

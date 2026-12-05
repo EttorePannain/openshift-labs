@@ -1,0 +1,31 @@
+# Valori predefiniti del chart di Ordini. Si cambiano con -f altri-valori.yaml o con --set.
+# Numero di repliche del Deployment.
+replicaCount: 1
+
+# Immagine di Ordini.
+image:
+  # Repository: registry interno del proprio progetto (PROGETTO è un segnaposto sostituito dalle demo e dal lab).
+  repository: image-registry.openshift-image-registry.svc:5000/ettpann-dev/ordini
+  digest: sha256:39420399813744e8545bb14ac526c785cdb306a1598072141986c53ad9c28955      # l'immagine si indica per digest, come nelle UD precedenti
+
+# Indirizzo di Catalogo passato come variabile d'ambiente CATALOGO_URL.
+catalogoUrl: http://catalogo              # il Service di Catalogo, porta 80
+
+# Impostazioni della Route.
+route:
+  # true: il chart crea anche la Route.
+  enabled: true
+
+# Risorse dei container.
+resources:
+  # Richieste: minimo garantito.
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  # Limiti: massimo consentito.
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+# Etichette extra, vuote per impostazione predefinita.
+etichette: {}                             # etichette aggiuntive su ogni oggetto (le demo usano demo: ud05)

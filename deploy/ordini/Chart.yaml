@@ -1,0 +1,11 @@
+# UD05 · Descrittore del chart Helm di Ordini.
+# Versione del formato del chart: v2 è quella di Helm 3.
+apiVersion: v2
+# Nome del chart.
+name: ordini
+# Descrizione.
+description: Ordini, la seconda applicazione del corso, come chart Helm
+# application: un chart che installa un'applicazione (non una libreria).
+type: application
+version: 0.1.0        # versione del chart
+appVersion: "1.0.0"   # versione dell'applicazione

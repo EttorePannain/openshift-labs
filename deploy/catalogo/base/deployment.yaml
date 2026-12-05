@@ -1,0 +1,53 @@
+# UD05 · Base di Catalogo: Deployment comune a tutti gli ambienti.
+# Versione dell'API e tipo: un Deployment mantiene in esecuzione il numero voluto di Pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Nome del Deployment.
+  name: catalogo
+  # Etichette del Deployment.
+  labels:
+    app: catalogo
+spec:
+  # Numero di Pod desiderati (l'overlay può cambiarlo).
+  replicas: 1
+  # Pod gestiti: quelli con etichetta app=catalogo.
+  selector:
+    matchLabels:
+      app: catalogo
+  # Modello con cui si creano i Pod.
+  template:
+    metadata:
+      # Etichette dei Pod: devono corrispondere al selettore.
+      labels:
+        app: catalogo
+    spec:
+      # Contenitori del Pod.
+      containers:
+        # Nome del container.
+        - name: catalogo
+          image: catalogo            # nome logico: l'overlay lo sostituisce con l'immagine per digest
+          # Variabili d'ambiente prese in blocco da un oggetto: sostituisce i comandi oc set env della UD03, ora scritti nel file.
+          envFrom:
+            # Tutte le chiavi della ConfigMap diventano variabili.
+            - configMapRef:
+                name: catalogo-config      # generata da Kustomize: il nome reale riceve un suffisso
+            # Tutte le chiavi del Secret diventano variabili.
+            - secretRef:
+                name: catalogo-demo-key    # creato a mano nella UD03: non sta nel repository
+          # Porte del container.
+          ports:
+            # Nome della porta.
+            - name: http
+              # Porta su cui l'applicazione ascolta.
+              containerPort: 8080
+          # Risorse del container.
+          resources:
+            # Richieste: minimo garantito (100 millicore, 256 MiB).
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            # Limiti: massimo consentito (1 CPU, 1 GiB).
+            limits:
+              cpu: "1"
+              memory: 1Gi
