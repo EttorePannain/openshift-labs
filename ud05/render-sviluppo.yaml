@@ -1,0 +1,74 @@
+apiVersion: v1
+data:
+  APP_MESSAGE: sviluppo
+kind: ConfigMap
+metadata:
+  name: catalogo-config-7k472c6kfm
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: catalogo
+  name: catalogo
+spec:
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: catalogo
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: catalogo
+  name: catalogo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalogo
+  template:
+    metadata:
+      labels:
+        app: catalogo
+    spec:
+      containers:
+      - envFrom:
+        - configMapRef:
+            name: catalogo-config-7k472c6kfm
+        - secretRef:
+            name: catalogo-demo-key
+        image: image-registry.openshift-image-registry.svc:5000/ettpann-dev/catalogo@sha256:54680bd29c256e3bd639dd1c8a44f43c4edabf90a3ac110d9d2e6fabffdba799
+        name: catalogo
+        ports:
+        - containerPort: 8080
+          name: http
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+          requests:
+            cpu: 100m
+            memory: 256Mi
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  labels:
+    app: catalogo
+  name: catalogo
+spec:
+  port:
+    targetPort: http
+  tls:
+    insecureEdgeTerminationPolicy: Redirect
+    termination: edge
+  to:
+    kind: Service
+    name: catalogo
+    weight: 100

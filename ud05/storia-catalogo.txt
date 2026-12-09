@@ -1,0 +1,11 @@
+deployment.apps/catalogo 
+REVISION  CHANGE-CAUSE
+1         <none>
+2         <none>
+3         <none>
+8         <none>
+9         <none>
+10        <none>
+12        <none>
+13        <none>
+

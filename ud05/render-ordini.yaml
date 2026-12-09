@@ -1,0 +1,93 @@
+---
+# Source: ordini/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+
+  name: ordini
+  labels:
+    app: ordini
+
+
+spec:
+
+  type: ClusterIP
+
+  selector:
+    app: ordini
+
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      protocol: TCP
+---
+# Source: ordini/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+
+  name: ordini
+
+  labels:
+    app: ordini
+
+
+spec:
+
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: ordini
+
+  template:
+    metadata:
+      labels:
+        app: ordini
+    spec:
+
+      containers:
+        - name: ordini
+
+          image: "image-registry.openshift-image-registry.svc:5000/ettpann-dev/ordini@sha256:39420399813744e8545bb14ac526c785cdb306a1598072141986c53ad9c28955"
+
+          env:
+            - name: CATALOGO_URL
+
+              value: "http://catalogo"
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          resources:
+            limits:
+              cpu: "1"
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+---
+# Source: ordini/templates/route.yaml
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+
+  name: ordini
+  labels:
+    app: ordini
+
+
+spec:
+  to:
+    kind: Service
+    name: ordini
+    weight: 100
+
+  port:
+    targetPort: http
+
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
