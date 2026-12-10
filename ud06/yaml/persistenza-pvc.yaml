@@ -1,0 +1,79 @@
+# persistenza: la stessa immagine di Catalogo con il contatore su file attivo (UD06, D24).
+# Seconda versione: il volume «dati» è il PVC dati-persistenza (sopravvive al Pod).
+# Immagine: catalogo:git, il tag prodotto dalla build S2I della UD04. L'ImageStream catalogo ha il lookup locale
+# (UD02): OpenShift risolve il nome nell'immagine con il suo digest. Se la build della UD04 manca, scrivi catalogo:latest.
+# Versione dell'API e tipo: Deployment dell'applicazione persistenza.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  # Nome del Deployment.
+  name: persistenza
+  # Etichette del Deployment.
+  labels:
+    app: persistenza
+spec:
+  # Numero di Pod desiderati.
+  replicas: 1
+  # Strategia di aggiornamento.
+  strategy:
+    type: Recreate                 # un volume RWO si collega a un nodo alla volta: prima si ferma il Pod vecchio
+  # Pod gestiti: quelli con etichetta app=persistenza.
+  selector:
+    matchLabels:
+      app: persistenza
+  # Modello dei Pod.
+  template:
+    metadata:
+      # Etichette dei Pod: devono corrispondere al selettore.
+      labels:
+        app: persistenza
+    # Specifica del Pod.
+    spec:
+      terminationGracePeriodSeconds: 30   # il valore predefinito, scritto per leggerlo
+      # Contenitori del Pod.
+      containers:
+        # Nome del container.
+        - name: persistenza
+          # Immagine di Catalogo dal tuo ImageStream (tag della UD04), risolta con il digest.
+          image: catalogo:git
+          # Variabili d'ambiente.
+          env:
+            # Ruolo dell'istanza mostrato dall'applicazione.
+            - name: APP_ROLE
+              value: persistenza
+            # Abilita il contatore su file.
+            - name: APP_STORAGE_ENABLED
+              value: "true"
+            # Cartella in cui il contatore scrive il file: coincide con il punto di montaggio del volume.
+            - name: APP_DATA_DIR
+              value: /data
+          # Porte del container.
+          ports:
+            # Nome della porta.
+            - name: http
+              # Porta su cui l'applicazione ascolta.
+              containerPort: 8080
+          # Montaggi dei volumi nel container.
+          volumeMounts:
+            # Nome del volume (definito in fondo).
+            - name: dati
+              # Cartella del container in cui compare il volume.
+              mountPath: /data
+          # Risorse del container.
+          resources:
+            # Richieste: minimo garantito (100 millicore, 256 MiB).
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            # Limiti: massimo consentito (1 CPU, 1 GiB).
+            limits:
+              cpu: "1"
+              memory: 1Gi
+      # Volumi del Pod.
+      volumes:
+        # Nome del volume.
+        - name: dati
+          # Il volume è una PersistentVolumeClaim: sopravvive al Pod.
+          persistentVolumeClaim:
+            # Nome del claim da usare (creato da pvc.yaml).
+            claimName: dati-persistenza

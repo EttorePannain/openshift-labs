@@ -1,0 +1,20 @@
+# La richiesta di un volume persistente. Nessuna storageClassName: si usa la StorageClass predefinita del cluster.
+# Versione dell'API e tipo: PersistentVolumeClaim, la richiesta di spazio su disco.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  # Nome del claim, richiamato dal Deployment.
+  name: dati-persistenza
+  # Etichette.
+  labels:
+    app: persistenza
+spec:
+  # Modalità di accesso richieste.
+  accessModes:
+    - ReadWriteOnce                # collegabile a un nodo alla volta
+  # Risorse richieste.
+  resources:
+    # Quantità minima.
+    requests:
+      # Spazio richiesto: 1 GiB.
+      storage: 1Gi

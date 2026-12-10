@@ -1,0 +1,29 @@
+# UD06 · Route di persistenza: indirizzo HTTPS esterno.
+# Versione dell'API e tipo: Route che pubblica il Service fuori dal cluster.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  # Nome della Route.
+  name: persistenza
+  # Etichetta dell'applicazione.
+  labels:
+    app: persistenza
+spec:
+  # Destinazione del traffico.
+  to:
+    # La destinazione è un Service.
+    kind: Service
+    # Nome del Service.
+    name: persistenza
+    # Peso del traffico (100 = tutto).
+    weight: 100
+  # Porta del Service a cui inoltrare.
+  port:
+    # Nome della porta (http).
+    targetPort: http
+  # Cifratura TLS.
+  tls:
+    # edge: il TLS termina sul router di OpenShift.
+    termination: edge
+    # HTTP reindirizzato a HTTPS.
+    insecureEdgeTerminationPolicy: Redirect

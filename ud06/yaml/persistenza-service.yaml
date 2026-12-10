@@ -1,0 +1,26 @@
+# UD06 · Service di persistenza.
+# Versione dell'API e tipo: Service con nome DNS stabile.
+apiVersion: v1
+kind: Service
+metadata:
+  # Nome del Service.
+  name: persistenza
+  # Etichetta dell'applicazione.
+  labels:
+    app: persistenza
+spec:
+  # ClusterIP: raggiungibile solo dentro il cluster.
+  type: ClusterIP
+  # Inoltra ai Pod con etichetta app=persistenza.
+  selector:
+    app: persistenza
+  # Porte del Service.
+  ports:
+    # Nome della porta, richiamato dalla Route.
+    - name: http
+      # Porta del Service (80).
+      port: 80
+      # Porta del container (8080).
+      targetPort: 8080
+      # Protocollo.
+      protocol: TCP
