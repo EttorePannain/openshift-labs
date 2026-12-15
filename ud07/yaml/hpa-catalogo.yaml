@@ -1,0 +1,29 @@
+# Versione dell'API e tipo: HorizontalPodAutoscaler, aumenta o riduce le repliche in base al carico.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  # Nome dell'autoscaler.
+  name: catalogo
+  # Nessun namespace: l'oggetto va nel progetto corrente di chi esegue oc apply.
+spec:
+  # Oggetto da scalare.
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    # Il Deployment catalogo.
+    name: catalogo
+  # Minimo di repliche.
+  minReplicas: 1
+  # Massimo di repliche.
+  maxReplicas: 3
+  # Metriche osservate.
+  metrics:
+    # Metrica di risorsa (CPU).
+    - type: Resource
+      resource:
+        name: cpu
+        # Si misura l'utilizzo in percentuale rispetto alla richiesta di CPU.
+        target:
+          type: Utilization
+          # Obiettivo: al 50% di utilizzo medio si aggiungono repliche.
+          averageUtilization: 50

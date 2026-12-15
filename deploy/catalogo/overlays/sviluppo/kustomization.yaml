@@ -18,7 +18,7 @@ replicas:
   # Deployment a cui si applica.
   - name: catalogo
     # Una replica in sviluppo.
-    count: 1
+    count: 3
 # Si modifica la ConfigMap generata dalla base.
 configMapGenerator:
   # Stessa ConfigMap della base.

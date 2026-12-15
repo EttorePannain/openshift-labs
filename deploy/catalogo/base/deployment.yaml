@@ -1,4 +1,5 @@
-# UD05 · Base di Catalogo: Deployment comune a tutti gli ambienti.
+# UD07 · Base di Catalogo con le probe: si copia sopra deploy/catalogo/base/deployment.yaml del tuo repository.
+# Rispetto alla UD05 cambia solo il blocco delle tre probe, alla fine del container.
 # Versione dell'API e tipo: un Deployment mantiene in esecuzione il numero voluto di Pod.
 apiVersion: apps/v1
 kind: Deployment
@@ -51,3 +52,43 @@ spec:
             limits:
               cpu: "1"
               memory: 1Gi
+          # Startup probe: finché non riesce, le altre due probe non partono (avvio lento della JVM).
+          startupProbe:
+            # Controllo HTTP: riesce con un codice di risposta tra 200 e 399.
+            httpGet:
+              # Endpoint di Spring Boot con lo stato di vivacità.
+              path: /actuator/health/liveness
+              # Porta del container, indicata per nome.
+              port: http
+            # Un controllo ogni 5 secondi.
+            periodSeconds: 5
+            # Fino a 24 fallimenti: l'applicazione ha 2 minuti per partire, poi il kubelet riavvia il container.
+            failureThreshold: 24
+          # Readiness probe: decide se il Pod riceve richieste (nessun riavvio se fallisce).
+          readinessProbe:
+            # Controllo HTTP sull'endpoint di prontezza.
+            httpGet:
+              # Endpoint di Spring Boot con lo stato di prontezza.
+              path: /actuator/health/readiness
+              # Porta del container, indicata per nome.
+              port: http
+            # Un controllo ogni 5 secondi.
+            periodSeconds: 5
+            # La risposta deve arrivare entro 2 secondi.
+            timeoutSeconds: 2
+            # Dopo 3 fallimenti di fila il Pod esce dagli endpoint del Service.
+            failureThreshold: 3
+          # Liveness probe: decide se il container va riavviato.
+          livenessProbe:
+            # Controllo HTTP sull'endpoint di vivacità.
+            httpGet:
+              # Endpoint di Spring Boot con lo stato di vivacità.
+              path: /actuator/health/liveness
+              # Porta del container, indicata per nome.
+              port: http
+            # Un controllo ogni 10 secondi.
+            periodSeconds: 10
+            # La risposta deve arrivare entro 3 secondi.
+            timeoutSeconds: 3
+            # Dopo 3 fallimenti di fila il kubelet riavvia il container.
+            failureThreshold: 3
