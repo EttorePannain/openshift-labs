@@ -5,8 +5,8 @@ replicaCount: 1
 # Immagine di Ordini.
 image:
   # Repository: registry interno del proprio progetto (PROGETTO è un segnaposto sostituito dalle demo e dal lab).
-  repository: image-registry.openshift-image-registry.svc:5000/ettpann-dev/ordini
-  digest: sha256:39420399813744e8545bb14ac526c785cdb306a1598072141986c53ad9c28955      # l'immagine si indica per digest, come nelle UD precedenti
+  repository: image-registry.openshift-image-registry.svc:5000/PROGETTO/ordini
+  digest: sha256:DIGEST-DA-IMPOSTARE      # l'immagine si indica per digest, come nelle UD precedenti
 
 # Indirizzo di Catalogo passato come variabile d'ambiente CATALOGO_URL.
 catalogoUrl: http://catalogo              # il Service di Catalogo, porta 80

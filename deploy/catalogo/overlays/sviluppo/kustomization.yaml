@@ -10,14 +10,14 @@ images:
   # Il nome logico "catalogo" scritto nella base...
   - name: catalogo
     # ...diventa l'immagine nel registry interno del proprio progetto (PROGETTO viene sostituito dalle demo e dal lab)...
-    newName: image-registry.openshift-image-registry.svc:5000/ettpann-dev/catalogo
+    newName: image-registry.openshift-image-registry.svc:5000/PROGETTO/catalogo
     # ...fissata per digest: la stessa immagine ovunque.
-    digest: sha256:54680bd29c256e3bd639dd1c8a44f43c4edabf90a3ac110d9d2e6fabffdba799
+    digest: sha256:DIGEST-DA-IMPOSTARE
 # Numero di repliche per questo ambiente.
 replicas:
   # Deployment a cui si applica.
   - name: catalogo
-    # Una replica in sviluppo.
+    # Numero di repliche nell'ambiente di sviluppo.
     count: 3
 # Si modifica la ConfigMap generata dalla base.
 configMapGenerator:
