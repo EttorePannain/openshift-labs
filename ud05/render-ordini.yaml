@@ -50,7 +50,7 @@ spec:
       containers:
         - name: ordini
 
-          image: "image-registry.openshift-image-registry.svc:5000/ettpann-dev/ordini@sha256:39420399813744e8545bb14ac526c785cdb306a1598072141986c53ad9c28955"
+          image: "image-registry.openshift-image-registry.svc:5000/grpc-4/ordini@sha256:9c26ac1fa8538129df1da5b53ffcf00ea648315ad70adf3e82e4ee10de379ce5"
 
           env:
             - name: CATALOGO_URL

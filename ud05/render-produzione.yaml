@@ -43,11 +43,25 @@ spec:
             name: catalogo-config-gkb4b4mt72
         - secretRef:
             name: catalogo-demo-key
-        image: image-registry.openshift-image-registry.svc:5000/ettpann-dev/catalogo@sha256:54680bd29c256e3bd639dd1c8a44f43c4edabf90a3ac110d9d2e6fabffdba799
+        image: image-registry.openshift-image-registry.svc:5000/grpc-4/catalogo@sha256:2390228c2a6e584db7cad5c916c0efa669f9dba2bf9a78f48159279725c11e05
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: http
+          periodSeconds: 10
+          timeoutSeconds: 3
         name: catalogo
         ports:
         - containerPort: 8080
           name: http
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: http
+          periodSeconds: 5
+          timeoutSeconds: 2
         resources:
           limits:
             cpu: "1"
@@ -55,6 +69,12 @@ spec:
           requests:
             cpu: 100m
             memory: 512Mi
+        startupProbe:
+          failureThreshold: 24
+          httpGet:
+            path: /actuator/health/liveness
+            port: http
+          periodSeconds: 5
 ---
 apiVersion: route.openshift.io/v1
 kind: Route
