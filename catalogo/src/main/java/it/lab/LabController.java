@@ -52,14 +52,15 @@ public class LabController {
         String id=request.getHeader("x-request-id");
         return id==null || id.isBlank() ? UUID.randomUUID().toString() : id;
     }
-    // GET /api/products: elenco fisso di due prodotti con il loro stato; scrive un log con l'identificativo.
+    // GET /api/products: elenco fisso di tre prodotti (il terzo, P003, aggiunto nella UD08) con il loro stato; scrive un log con l'identificativo.
     @GetMapping("/api/products")
     public Map<String,Object> products(HttpServletRequest request) {
         String id=requestId(request);
         LOG.info("products requestId={} version={}",id,ReleaseMarker.VERSION);
         return Map.of("version",ReleaseMarker.VERSION,"requestId",id,"products",List.of(
             Map.of("id","P001","name","Corso Java","stock",5,"status",CatalogRules.status(5)),
-            Map.of("id","P002","name","Corso OpenShift","stock",0,"status",CatalogRules.status(0))));
+            Map.of("id","P002","name","Corso OpenShift","stock",0,"status",CatalogRules.status(0)),
+            Map.of("id","P003","name","Corso Tekton","stock",1,"status",CatalogRules.status(1))));
     }
     // GET /api/catalog: chiama il backend (/api/products) e ne inoltra la risposta; mostra la comunicazione tra due servizi.
     @GetMapping("/api/catalog")
