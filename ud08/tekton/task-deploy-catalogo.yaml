@@ -1,0 +1,51 @@
+# UD08 · Task di Tekton che rilascia nel Deployment catalogo l'immagine prodotta dalla build.
+# Cambia solo l'immagine del container: repliche, probe, ConfigMap e Secret restano quelli
+# scritti dall'overlay di sviluppo (UD05-UD07). Il file dell'overlay in Git però non cambia:
+# alla fine del laboratorio si aggiorna a mano il digest nell'overlay.
+# Versione dell'API e tipo: Task di Tekton.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  # Nome del Task.
+  name: deploy-catalogo
+spec:
+  # Parametri in ingresso.
+  params:
+    # Digest dell'immagine da rilasciare: la Pipeline lo prende dal risultato del Task di build.
+    - name: image-digest
+      type: string
+      description: Digest prodotto dalla build
+  # Passi del Task.
+  steps:
+    # Nome del passo: container step-deploy.
+    - name: deploy
+      # Immagine con il comando oc.
+      image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+      script: |
+        #!/bin/sh
+        # Si ferma al primo errore e alle variabili non definite.
+        set -eu
+
+        # Riferimento completo dell'immagine: registry interno, progetto in cui gira il Task
+        # (variabile di Tekton), ImageStream catalogo, digest. Per digest, non per tag: è sempre la stessa immagine.
+        REGISTRY="image-registry.openshift-image-registry.svc:5000"
+        IMMAGINE="$REGISTRY/$(context.taskRun.namespace)/catalogo@$(params.image-digest)"
+        echo "Immagine da rilasciare: $IMMAGINE"
+
+        # Cambia l'immagine del container catalogo nel Deployment: il modello del Pod cambia e parte un rilascio.
+        oc set image deployment/catalogo catalogo="$IMMAGINE"
+
+        # Attende la fine del rilascio progressivo: tutte le repliche nuove pronte (al massimo 5 minuti).
+        oc rollout status deployment/catalogo --timeout=300s
+
+        # Legge dal cluster l'immagine in uso, le repliche volute e quelle pronte.
+        IN_USO=$(oc get deployment catalogo -o jsonpath='{.spec.template.spec.containers[0].image}')
+        VOLUTE=$(oc get deployment catalogo -o jsonpath='{.spec.replicas}')
+        PRONTE=$(oc get deployment catalogo -o jsonpath='{.status.readyReplicas}')
+        echo "Immagine in uso: $IN_USO"
+        echo "Repliche volute: $VOLUTE, pronte: ${PRONTE:-0}"
+
+        # Controlli finali: l'immagine in uso è quella rilasciata e tutte le repliche sono pronte.
+        test "$IN_USO" = "$IMMAGINE"
+        test "${PRONTE:-0}" = "$VOLUTE"
+        echo "Rilascio verificato"

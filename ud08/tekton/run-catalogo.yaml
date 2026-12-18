@@ -1,0 +1,22 @@
+# UD08 · Una esecuzione della Pipeline catalogo-build-deploy.
+# Prima di usarlo sostituisci COMMIT-DA-IMPOSTARE con lo SHA completo del commit da rilasciare
+# (lo stampa git rev-parse HEAD; la scheda lo scrive con sed). Si crea con oc create -f, non con oc apply:
+# il nome lo sceglie il cluster.
+# Versione dell'API e tipo: una PipelineRun esegue una volta una Pipeline.
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  # generateName: il cluster aggiunge un suffisso casuale, così ogni esecuzione ha un nome nuovo.
+  generateName: catalogo-build-deploy-
+spec:
+  # Pipeline da eseguire.
+  pipelineRef:
+    name: catalogo-build-deploy
+  # Impostazioni valide per tutti i TaskRun di questa esecuzione.
+  taskRunTemplate:
+    # Identità dei Pod dei Task: il ServiceAccount pipeline, creato da OpenShift Pipelines in ogni progetto.
+    serviceAccountName: pipeline
+  # Valori dei parametri della Pipeline.
+  params:
+    - name: commit
+      value: 6af7c8f075e6e1e6624c9f8983546eeb9e102a05

@@ -1,0 +1,72 @@
+# UD08 · Task di Tekton che costruisce l'immagine di Catalogo da un commit preciso.
+# Non compila nulla da sé: avvia la BuildConfig catalogo-git della UD04 (build S2I da Git),
+# ne attende la fine e consegna ai Task successivi il digest dell'immagine prodotta.
+# Versione dell'API e tipo: un Task è un elenco di passi eseguiti, uno dopo l'altro, in un solo Pod.
+apiVersion: tekton.dev/v1
+kind: Task
+metadata:
+  # Nome del Task: la Pipeline lo richiama con questo nome.
+  name: build-catalogo
+spec:
+  # Parametri in ingresso.
+  params:
+    # Commit Git da costruire: lo sceglie chi avvia la PipelineRun.
+    - name: commit
+      type: string
+      description: Commit Git (SHA completo) da costruire
+  # Risultati che il Task produce per i Task successivi.
+  results:
+    # Nome della Build OpenShift avviata, per ritrovarne i log.
+    - name: build-name
+      description: Nome della Build OpenShift
+    # Digest dell'immagine prodotta: lo userà il Task di rilascio.
+    - name: image-digest
+      description: Digest dell'immagine prodotta
+  # Passi del Task: qui uno solo.
+  steps:
+    # Nome del passo: il suo container nel Pod si chiamerà step-build.
+    - name: build
+      # Immagine con il comando oc, dal registry interno di OpenShift (ImageStream cli del progetto openshift).
+      image: image-registry.openshift-image-registry.svc:5000/openshift/cli:latest
+      # Testo dello script eseguito nel container (| conserva gli a capo).
+      script: |
+        #!/bin/sh
+        # Si ferma al primo errore (-e) e se si usa una variabile non definita (-u).
+        set -eu
+
+        # Il commit richiesto: Tekton sostituisce $(params.commit) con il valore della PipelineRun prima di avviare il passo.
+        RICHIESTO="$(params.commit)"
+        # Prima di avviare la build controlla che il valore sia uno SHA completo: quaranta caratteri esadecimali.
+        # Senza questo controllo un file non compilato (COMMIT-DA-IMPOSTARE) fa partire una build che fallisce nel clone,
+        # con un errore poco chiaro (collaudo del 17/12).
+        if ! echo "$RICHIESTO" | grep -Eq '^[0-9a-f]{40}$'; then
+          echo "Il parametro commit vale «$RICHIESTO»: non è uno SHA completo. Scrivilo in run-catalogo.yaml e crea una PipelineRun nuova."
+          exit 1
+        fi
+        echo "Avvio della BuildConfig catalogo-git sul commit $RICHIESTO"
+
+        # Avvia la build su quel commit (--commit), attende la fine (--wait: esce con errore se la build fallisce)
+        # e stampa solo il nome della Build (-o name), che si conserva nella variabile BUILD.
+        BUILD=$(oc start-build catalogo-git --commit="$RICHIESTO" --wait -o name)
+        echo "Build: $BUILD"
+
+        # Legge dalla Build lo stato finale, il commit davvero usato e il digest dell'immagine prodotta.
+        FASE=$(oc get "$BUILD" -o jsonpath='{.status.phase}')
+        COMMIT=$(oc get "$BUILD" -o jsonpath='{.spec.revision.git.commit}')
+        DIGEST=$(oc get "$BUILD" -o jsonpath='{.status.output.to.imageDigest}')
+        echo "Fase: $FASE"
+        echo "Commit: $COMMIT"
+        echo "Digest: $DIGEST"
+
+        # Controlli: se uno fallisce, il passo termina con errore, il Task fallisce e la Pipeline si ferma.
+        # La build è completata...
+        test "$FASE" = "Complete"
+        # ...ha usato proprio il commit richiesto...
+        test "$COMMIT" = "$RICHIESTO"
+        # ...e ha prodotto un digest.
+        test -n "$DIGEST"
+
+        # Scrive i due risultati nei file che Tekton gli indica: da lì li legge il controller e li passa ai Task successivi.
+        printf '%s' "$BUILD" > "$(results.build-name.path)"
+        printf '%s' "$DIGEST" > "$(results.image-digest.path)"
+        echo "Build verificata"
