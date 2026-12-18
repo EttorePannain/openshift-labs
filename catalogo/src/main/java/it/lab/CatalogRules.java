@@ -8,7 +8,8 @@ public final class CatalogRules {
     public static String status(int stock) {
         // Una giacenza negativa non è valida: lancia un'eccezione (verificato da CatalogRulesTest).
         if (stock < 0) throw new IllegalArgumentException("Stock negativo");
-        // 0 pezzi = SOLD_OUT, altrimenti AVAILABLE.
-        return stock == 0 ? "SOLD_OUT" : "AVAILABLE";
+        // ERRORE VOLUTO (UD08): con 0 o 1 pezzo il prodotto risulta esaurito. Il test positiveStockIsAvailable,
+        // che si aspetta AVAILABLE con 1 pezzo, fallisce durante la build: la Pipeline si ferma prima del rilascio.
+        return stock <= 1 ? "SOLD_OUT" : "AVAILABLE";
     }
 }
