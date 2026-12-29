@@ -5,5 +5,5 @@ public final class ReleaseMarker {
     // Costruttore privato: classe di sola costante.
     private ReleaseMarker() {}
     // Versione corrente dell'applicazione, restituita nelle risposte delle API.
-    public static final String VERSION = "v2";
+    public static final String VERSION = "v3";
 }
