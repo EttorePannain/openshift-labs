@@ -1,0 +1,79 @@
+# UD10 · Il candidato: la versione 3 di Catalogo, accanto alla versione in esercizio.
+# Va copiato nella cartella deploy/catalogo/overlays/sviluppo e aggiunto alle resources dell'overlay.
+# Prima del commit sostituisci PROGETTO con il nome del tuo Project e DIGEST-DA-IMPOSTARE con il digest
+# prodotto dalla Pipeline di proposta (senza il prefisso sha256:, che è già scritto).
+# Il riferimento all'immagine è completo: il blocco images dell'overlay riguarda solo il nome logico «catalogo».
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo-v3
+  labels:
+    app: catalogo-v3
+spec:
+  # Una sola replica: il candidato riceve solo una piccola quota del traffico.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: catalogo-v3
+  template:
+    metadata:
+      labels:
+        app: catalogo-v3
+        # Il candidato entra nel mesh: il webhook di iniezione aggiunge il sidecar istio-proxy.
+        sidecar.istio.io/inject: "true"
+    spec:
+      containers:
+        - name: catalogo
+          image: image-registry.openshift-image-registry.svc:5000/grpc-4/catalogo@sha256:b16891f963d2db1f022b5c3fc9ef906b97e275d3631c7af5064d4eea5b8e3d4f
+          # Stessa configurazione di Catalogo: Kustomize sostituisce catalogo-config con il nome generato.
+          envFrom:
+            - configMapRef:
+                name: catalogo-config
+            - secretRef:
+                name: catalogo-demo-key
+          ports:
+            - name: http
+              containerPort: 8080
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          # Le stesse probe di Catalogo (UD07).
+          startupProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+# Il Service del candidato: seleziona solo i Pod di catalogo-v3. L'HTTPRoute del gateway lo usa come seconda destinazione.
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalogo-v3
+  labels:
+    app: catalogo-v3
+spec:
+  selector:
+    app: catalogo-v3
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080

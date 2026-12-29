@@ -5,6 +5,7 @@ kind: Kustomization
 # Parte dalla base e vi applica le differenze di questo ambiente.
 resources:
   - ../../base
+  - candidato.yaml
 # Sostituzione dell'immagine.
 images:
   # Il nome logico "catalogo" scritto nella base...
