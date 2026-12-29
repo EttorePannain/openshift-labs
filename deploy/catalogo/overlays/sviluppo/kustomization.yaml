@@ -28,4 +28,4 @@ configMapGenerator:
     # Chiavi da aggiungere o sostituire.
     literals:
       # Messaggio dell'ambiente di sviluppo.
-      - APP_MESSAGE=sviluppo-ud09
+      - APP_MESSAGE=sviluppo
