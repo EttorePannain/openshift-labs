@@ -1,0 +1,37 @@
+# UD09 · L'Application di Argo CD che gestisce Catalogo nel tuo Project.
+# Prima di applicarla sostituisci:
+#   - PROGETTO (tre volte) con il nome del tuo Project, che nel cluster d'aula è il tuo nome utente (per esempio grpa-1);
+#   - URL-DEL-TUO-REPOSITORY con l'indirizzo stampato da  git remote get-url origin  nella cartella openshift-labs.
+# Si crea con oc apply -f, nel tuo Project. L'Application non contiene manifest: dice ad Argo CD dove leggerli e dove applicarli.
+# Versione dell'API e tipo: un'Application di Argo CD.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  # Nome dell'Application.
+  name: catalogo
+  # Il tuo Project: l'istanza di Argo CD dell'aula legge le Application anche dai Project dei partecipanti.
+  namespace: grpc-4
+spec:
+  # AppProject: ha il tuo nome e fissa i limiti (repository ammessi, destinazione solo il tuo Project). Lo prepara il docente.
+  project: grpc-4
+  # Da dove prendere lo stato voluto.
+  source:
+    # Il tuo repository pubblico openshift-labs, così come lo stampa git remote get-url origin.
+    repoURL: https://github.com/EttorePannain/openshift-labs.git
+    # La cartella dell'overlay di sviluppo: Argo CD vi esegue kustomize build.
+    path: deploy/catalogo/overlays/sviluppo
+    # Il ramo: a ogni confronto Argo CD prende il commit più recente di main.
+    targetRevision: main
+  # Dove applicarlo.
+  destination:
+    # L'API server dello stesso cluster in cui gira Argo CD.
+    server: https://kubernetes.default.svc
+    # Il tuo Project.
+    namespace: grpc-4
+  # Politica di sincronizzazione.
+  syncPolicy:
+    automated:
+      # prune: cancella gli oggetti creati da Argo CD che non sono più in Git (per esempio una ConfigMap vecchia).
+      prune: true
+      # selfHeal: riapplica Git quando un oggetto viene cambiato a mano nel cluster.
+      selfHeal: true
