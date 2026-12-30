@@ -5,7 +5,6 @@ kind: Kustomization
 # Parte dalla base e vi applica le differenze di questo ambiente.
 resources:
   - ../../base
-  - candidato.yaml
   - gateway.yaml
 # Sostituzione dell'immagine.
 images:
@@ -14,7 +13,7 @@ images:
     # ...diventa l'immagine nel registry interno del proprio progetto (PROGETTO viene sostituito dalle demo e dal lab)...
     newName: image-registry.openshift-image-registry.svc:5000/grpc-4/catalogo
     # ...fissata per digest: la stessa immagine ovunque.
-    digest: sha256:f22df6ae6e27dc57ea0b5d5e2ddd81a0fbe4d852fa5f1f38ef0571630fc6c68f
+    digest: sha256:b16891f963d2db1f022b5c3fc9ef906b97e275d3631c7af5064d4eea5b8e3d4f
 # Numero di repliche per questo ambiente.
 replicas:
   # Deployment a cui si applica.

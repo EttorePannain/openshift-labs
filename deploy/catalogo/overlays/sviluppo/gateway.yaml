@@ -1,5 +1,6 @@
-# UD10 · Ingresso del mesh per Catalogo: Gateway, HTTPRoute con i pesi 90/10, Route di OpenShift.
-# Va copiato nella cartella deploy/catalogo/overlays/sviluppo e aggiunto alle resources dell'overlay.
+# UD10 · Ingresso del mesh per Catalogo dopo la promozione: HTTPRoute al 100% su catalogo.
+# Va copiato sopra deploy/catalogo/overlays/sviluppo/gateway.yaml nel commit di promozione (sezione 6).
+# Rispetto a gateway.yaml cambia solo l'HTTPRoute: il candidato catalogo-v3 non c'è più.
 # Non contiene nomi del tuo Project: i riferimenti sono tutti dentro il Project.
 # Gateway: un punto di ingresso HTTP sulla porta 80, realizzato da Istio (classe istio).
 apiVersion: gateway.networking.k8s.io/v1
@@ -30,14 +31,10 @@ spec:
     - name: catalogo-gateway
   rules:
     - backendRefs:
-        # La versione in esercizio: 90 richieste su 100.
+        # La versione promossa: tutte le richieste.
         - name: catalogo
           port: 80
-          weight: 90
-        # Il candidato: 10 richieste su 100.
-        - name: catalogo-v3
-          port: 80
-          weight: 10
+          weight: 100
 ---
 # Route di OpenShift: espone il Service del gateway con un indirizzo HTTPS, come le altre Route del corso.
 apiVersion: route.openshift.io/v1
