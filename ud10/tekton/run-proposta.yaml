@@ -1,0 +1,16 @@
+# UD10 · Una esecuzione della Pipeline di proposta.
+# Prima di usarlo sostituisci COMMIT-DA-IMPOSTARE con lo SHA completo del commit (lo stampa git log -1).
+# Si crea con oc create -f: il nome lo sceglie il cluster.
+apiVersion: tekton.dev/v1
+kind: PipelineRun
+metadata:
+  generateName: catalogo-proposta-
+spec:
+  pipelineRef:
+    name: catalogo-proposta
+  # Identità dei Pod dei Task: il ServiceAccount pipeline del progetto.
+  taskRunTemplate:
+    serviceAccountName: pipeline
+  params:
+    - name: commit
+      value: dd6784ecf9007e085db46139db5a31ceeb87bc32

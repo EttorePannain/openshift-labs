@@ -1,0 +1,26 @@
+# UD10 · Pipeline di proposta: costruisce e prova un commit di Catalogo e restituisce il digest dell'immagine.
+# Non rilascia nulla: con Argo CD il cluster lo cambia solo un commit (decisione D35). Usa il Task build-catalogo
+# registrato nella UD08. Si registra con oc apply -f e si esegue creando una PipelineRun (run-proposta.yaml).
+apiVersion: tekton.dev/v1
+kind: Pipeline
+metadata:
+  name: catalogo-proposta
+spec:
+  # Parametro: il commit da costruire.
+  params:
+    - name: commit
+      type: string
+      description: Commit Git (SHA completo) da costruire
+  # Risultato della Pipeline: il digest prodotto dal Task build. Compare nello stato della PipelineRun.
+  results:
+    - name: image-digest
+      description: Digest dell'immagine candidata
+      value: $(tasks.build.results.image-digest)
+  # Un solo Task: la build OpenShift del commit, con i test di Maven e i controlli della UD08.
+  tasks:
+    - name: build
+      taskRef:
+        name: build-catalogo
+      params:
+        - name: commit
+          value: $(params.commit)
