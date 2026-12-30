@@ -6,6 +6,7 @@ kind: Kustomization
 resources:
   - ../../base
   - candidato.yaml
+  - gateway.yaml
 # Sostituzione dell'immagine.
 images:
   # Il nome logico "catalogo" scritto nella base...
@@ -30,3 +31,5 @@ configMapGenerator:
     literals:
       # Messaggio dell'ambiente di sviluppo.
       - APP_MESSAGE=sviluppo
+patches:
+  - path: mesh-sidecar.yaml

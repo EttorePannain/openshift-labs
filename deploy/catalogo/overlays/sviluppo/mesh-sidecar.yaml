@@ -1,0 +1,13 @@
+# UD10 · Patch di Kustomize: mette nel mesh i Pod del Deployment catalogo.
+# Va copiata nella cartella deploy/catalogo/overlays/sviluppo e citata nel blocco patches dell'overlay.
+# Aggiunge un'etichetta al modello del Pod: il modello cambia, parte un rilascio progressivo, e il webhook
+# di iniezione di istiod aggiunge a ogni Pod nuovo il sidecar istio-proxy.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalogo
+spec:
+  template:
+    metadata:
+      labels:
+        sidecar.istio.io/inject: "true"

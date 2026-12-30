@@ -1,0 +1,56 @@
+# UD10 · Ingresso del mesh per Catalogo: Gateway, HTTPRoute con i pesi 90/10, Route di OpenShift.
+# Va copiato nella cartella deploy/catalogo/overlays/sviluppo e aggiunto alle resources dell'overlay.
+# Non contiene nomi del tuo Project: i riferimenti sono tutti dentro il Project.
+# Gateway: un punto di ingresso HTTP sulla porta 80, realizzato da Istio (classe istio).
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: catalogo-gateway
+  annotations:
+    # istiod crea per il Gateway un Service catalogo-gateway-istio: ClusterIP, non un indirizzo pubblico.
+    networking.istio.io/service-type: ClusterIP
+spec:
+  gatewayClassName: istio
+  listeners:
+    - name: http
+      port: 80
+      protocol: HTTP
+      # Accetta HTTPRoute solo da questo Project.
+      allowedRoutes:
+        namespaces:
+          from: Same
+---
+# HTTPRoute: tutte le richieste che arrivano al Gateway vanno ai due Service, in proporzione ai pesi.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: catalogo
+spec:
+  parentRefs:
+    - name: catalogo-gateway
+  rules:
+    - backendRefs:
+        # La versione in esercizio: 90 richieste su 100.
+        - name: catalogo
+          port: 80
+          weight: 90
+        # Il candidato: 10 richieste su 100.
+        - name: catalogo-v3
+          port: 80
+          weight: 10
+---
+# Route di OpenShift: espone il Service del gateway con un indirizzo HTTPS, come le altre Route del corso.
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: catalogo-mesh
+spec:
+  to:
+    kind: Service
+    name: catalogo-gateway-istio
+  port:
+    # Porta del Service del gateway che corrisponde al listener http.
+    targetPort: http
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Redirect
